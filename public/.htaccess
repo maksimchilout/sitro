@@ -1,0 +1,22 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Не редиректить /api/lead в /api/lead/ (ломает POST → GET)
+  DirectorySlash Off
+
+  # 301: www -> без www
+  RewriteCond %{HTTP_HOST} ^www\.citroen-avto\.by$ [NC]
+  RewriteRule ^(.*)$ https://citroen-avto.by/$1 [R=301,L]
+
+  # API лидов → PHP (файл, не папка — чтобы POST не ломался)
+  RewriteRule ^api/lead/?$ api/lead.php [L,QSA]
+
+  # Не переписывать существующие файлы и папки
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # SPA fallback
+  RewriteRule . /index.html [L]
+</IfModule>
